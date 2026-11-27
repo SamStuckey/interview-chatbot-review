@@ -1,6 +1,6 @@
 # Capper, fully Dockerized. First run: copy .env.example to .env, set the
 # two required values, then `docker compose up --build`. Reset: `docker compose down -v`.
-name: capper
+name: capper-study
 
 x-capper-image: &capper-image
   build:
@@ -8,7 +8,7 @@ x-capper-image: &capper-image
     target: runtime
     args:
       GIT_SHA: ${GIT_SHA:-}
-  image: capper:local
+  image: capper-study:local
   env_file: .env
   volumes:
     - capper-data:/app/data
@@ -27,7 +27,7 @@ services:
       traces:
         condition: service_started
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8001:8000"
     healthcheck:
       test:
         - CMD
@@ -43,7 +43,7 @@ services:
     image: jaegertracing/jaeger:2.11.0
     # Capper sends traces over the Compose network (OTLP HTTP on 4318); only the UI is published.
     ports:
-      - "16686:16686"
+      - "127.0.0.1:16686:16686"
 
   # Specs, checks and evals: `docker compose run --rm dev pytest` (and see the README).
   dev:
@@ -51,7 +51,7 @@ services:
     build:
       context: .
       target: dev
-    image: capper-dev:local
+    image: capper-study-dev:local
     env_file: .env
     volumes:
       - capper-data:/app/data
