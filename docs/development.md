@@ -11,12 +11,17 @@ quick start and creating `.env`.
 | Service | Role |
 |---|---|
 | `init` | Creates development signing keys if needed, copies the supplied database if absent, runs migrations, seeds demo records, and publishes content. It exits after setup. |
-| `capper` | Serves the app on port 8000 after `init` succeeds and `traces` starts. `GET /healthz` checks whether the database answers a query. |
-| `traces` | Jaeger, with its UI on port 16686 and OTLP HTTP ingestion on port 4318 inside the Compose network. Trace storage is ephemeral in this configuration. |
+| `capper` | Serves the app on host port 8002 (container port 8000) after `init` succeeds and `traces` starts. `GET /healthz` checks whether the database answers a query. |
+| `traces` | Jaeger, with its UI on host port 16688 (container port 16686) and OTLP HTTP ingestion on port 4318 inside the Compose network. Trace storage is ephemeral in this configuration. |
 | `dev` | Contains development and evaluation tools. Its optional Compose profile keeps it out of a normal `up`; invoke it explicitly with `docker compose run`. |
 
-The `capper-data` volume holds the database and signing keys at `/app/data` by
-default. The health check does not test model access or whether the provider can
+The project is `capper-review`; its `capper-data` volume is named
+`capper-review_capper-data` and holds its own database and signing keys at
+`/app/data`. Runtime images are `capper-review:local` and
+`capper-review-dev:local`. Compose pins storage paths to this volume and sends
+traces to this project's `traces` service, even if `.env` contains overrides.
+There are no host directory mounts or external volumes or networks. The health
+check does not test model access or whether the provider can
 answer a request.
 
 The runtime image installs the app as a package; the dev image includes the

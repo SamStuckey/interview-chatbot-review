@@ -1,5 +1,21 @@
 # Capper
 
+This checkout is the isolated interview practice copy. Run commands from
+`/Users/samuelstuckey/interview-chatbot-review`. Its app is at
+[localhost:8002](http://localhost:8002/) and Jaeger at
+[localhost:16688](http://localhost:16688/), both bound to localhost.
+
+Compose uses project `capper-review`, images `capper-review:local` and
+`capper-review-dev:local`, and volume `capper-review_capper-data` for a fresh
+practice database and signing keys. It does not mount the original checkout
+or its data volume. The original keeps its existing startup command and ports
+8000 and 16686. The older `capper-study` runtime is separate again; leave its
+Jaeger container stopped while it still maps port 16686.
+
+Use plain `docker compose` commands in this directory. Do not override the
+project with `-p capper` or `COMPOSE_PROJECT_NAME=capper`, or select the original's
+Compose file with `-f` or `COMPOSE_FILE`.
+
 Capper is a proof-of-concept assistant for the Carton Caps app. It helps users
 discover products, find Bonus Caps offers, and get referral support using their
 purchase history and saved preferences. It runs locally in Docker with a browser
@@ -44,20 +60,19 @@ documents above are current.
 ## Quick start
 
 You need Docker with Compose v2 and an OpenAI API key. The default models are
-`gpt-6.1-terra` for chat and `gpt-6-luna` for summarization. Ports 8000 and 16686
+`gpt-6.1-terra` for chat and `gpt-6-luna` for summarization. Ports 8002 and 16688
 must be free. Python runs inside Docker.
 
-1. Clone the repository, or open your existing checkout:
+1. Open this practice checkout:
 
    ```bash
-   git clone git@github.com:livefront-code-challenges/ai-solutions-challenge-20261112-sam-stuckey.git
-   cd ai-solutions-challenge-20261112-sam-stuckey
+   cd /Users/samuelstuckey/interview-chatbot-review
    ```
 
-2. Copy the configuration template:
+2. If `.env` does not already exist, copy the configuration template:
 
    ```bash
-   cp .env.example .env
+   test -f .env || cp .env.example .env
    ```
 
    Edit `.env` and set `OPENAI_API_KEY` and `CAPPER_CACHE_KEY_SECRET`.
@@ -67,13 +82,15 @@ must be free. Python runs inside Docker.
 3. Build and start the app:
 
    ```bash
-   docker compose up --build -d
-   docker compose ps
+   docker compose up --build
    ```
 
    The first build takes a few minutes. Setup creates signing keys, prepares the
    database, and publishes the bundled content. Wait for `capper` to show
-   `(healthy)`, then open [the demo](http://localhost:8000/).
+   `(healthy)` in `docker compose ps` in a second terminal, then open
+   [the demo](http://localhost:8002/). Logs stay visible in the first terminal;
+   Ctrl+C stops this practice runtime and preserves its data. Add `-d` to run
+   in the background instead.
 
 Once the app is running, follow the [walk-throughs](docs/walk-throughs.md) to
 try a recommendation, inspect its Jaeger trace, and check saved data in SQL.

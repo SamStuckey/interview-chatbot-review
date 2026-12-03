@@ -1,6 +1,6 @@
-# Capper, fully Dockerized. First run: copy .env.example to .env, set the
-# two required values, then `docker compose up --build`. Reset: `docker compose down -v`.
-name: capper
+# Isolated interview practice runtime. Start here with `docker compose up --build`.
+# Keep this name, image tags and host ports separate from the original and capper-study.
+name: capper-review
 
 x-capper-image: &capper-image
   build:
@@ -8,8 +8,13 @@ x-capper-image: &capper-image
     target: runtime
     args:
       GIT_SHA: ${GIT_SHA:-}
-  image: capper:local
+  image: capper-review:local
   env_file: .env
+  environment:
+    CAPPER_DATABASE_URL: sqlite+aiosqlite:////app/data/capper.db
+    CAPPER_JWT_PUBLIC_KEY_PATH: /app/data/keys/dev_public.pem
+    CAPPER_JWT_PRIVATE_KEY_PATH: /app/data/keys/dev_private.pem
+    CAPPER_OTLP_ENDPOINT: http://traces:4318
   volumes:
     - capper-data:/app/data
 
@@ -27,7 +32,7 @@ services:
       traces:
         condition: service_started
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8002:8000"
     healthcheck:
       test:
         - CMD
@@ -43,7 +48,7 @@ services:
     image: jaegertracing/jaeger:2.11.0
     # Capper sends traces over the Compose network (OTLP HTTP on 4318); only the UI is published.
     ports:
-      - "16686:16686"
+      - "127.0.0.1:16688:16686"
 
   # Specs, checks and evals: `docker compose run --rm dev pytest` (and see the README).
   dev:
@@ -51,8 +56,13 @@ services:
     build:
       context: .
       target: dev
-    image: capper-dev:local
+    image: capper-review-dev:local
     env_file: .env
+    environment:
+      CAPPER_DATABASE_URL: sqlite+aiosqlite:////app/data/capper.db
+      CAPPER_JWT_PUBLIC_KEY_PATH: /app/data/keys/dev_public.pem
+      CAPPER_JWT_PRIVATE_KEY_PATH: /app/data/keys/dev_private.pem
+      CAPPER_OTLP_ENDPOINT: http://traces:4318
     volumes:
       - capper-data:/app/data
 

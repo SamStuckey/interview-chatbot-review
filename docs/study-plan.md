@@ -16,14 +16,15 @@ way, and items move onto this list only once Sam approves them.
 
 ## 0. Setup
 
-- **Isolate this clone from the original project.** Both clones use the same
-  Compose project name (`name: capper`), image tags (`capper:local`,
-  `capper-dev:local`), named volume (`capper_capper-data`) and host ports
-  (8000, 16686). Running Docker from this clone would therefore share the
-  original's database and signing keys and replace its containers and
-  images. Give this clone its own project name and image tags, and never
-  modify the original clone. `uv run pytest` is already isolated: each test
-  uses a temporary database.
+- **Isolate this clone from the original project.** This checkout now uses
+  Compose project `capper-review`, images `capper-review:local` and
+  `capper-review-dev:local`, volume `capper-review_capper-data`, and localhost
+  ports 8002 (app) and 16688 (Jaeger). Bootstrap initializes its own database
+  and signing keys. The original remains on project `capper` and ports
+  8000/16686. The older `capper-study` runtime uses 8001 and still has a
+  conflicting Jaeger mapping on 16686; keep its Jaeger stopped. Never modify
+  the original clone or override this checkout's Compose project name/file.
+  `uv run pytest` is already isolated: each test uses a temporary database.
 
 ## A. Build: core skills on this app
 
