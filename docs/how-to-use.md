@@ -19,11 +19,11 @@ Replies stream into the page and can include product and Bonus Caps cards. The
 send button becomes a stop button during a reply. Use **Switch user** to try
 another account; each user's conversation and saved preferences persist.
 
-To inspect a turn, open [Jaeger](http://localhost:16686/), select the **Search**
+To inspect a turn, open [Jaeger](http://localhost:16688/), select the **Search**
 tab, choose service **capper**, and click **Find Traces**. Open a result to see
 its individual model and tool operations. Traces show timings and token counts
 with message-content capture disabled. The interactive
-[API docs](http://localhost:8000/docs) describe the endpoints and request schemas.
+[API docs](http://localhost:8002/docs) describe the endpoints and request schemas.
 
 ### Limitations
 
@@ -40,7 +40,7 @@ rationale, are discussed in the [Features](features.md) and
 
 Jaeger is already running if you completed the quick start: the same
 `docker compose up --build -d` command starts the app and the trace viewer.
-Open [Jaeger](http://localhost:16686/) in another browser tab.
+Open [Jaeger](http://localhost:16688/) in another browser tab.
 
 ### Find the turn
 
@@ -89,7 +89,7 @@ Starting Jaeger alone does not create traces; send a new message in the app.
 
 Also check the app logs (`docker compose logs -f capper`) and any
 `CAPPER_OTLP_ENDPOINT` override. The default endpoint is `http://traces:4318`
-inside the Compose network; the browser UI is on port 16686. Jaeger's trace
+inside the Compose network; the browser UI is on host port 16688. Jaeger's trace
 storage is ephemeral in this configuration, so use the database for saved turns
 and tool audits.
 
@@ -118,7 +118,7 @@ Published content changes take effect on the next turn.
 | Problem | What to check |
 |---|---|
 | Missing `.env` | Copy `.env.example` and fill in both required values. |
-| Port already allocated | Free port 8000 or 16686, or change its host mapping in `compose.yaml`, such as `"8080:8000"`. |
+| Port already allocated | Check which container owns port 8002 or 16688. Keep this checkout's mappings separate from the original (8000/16686) and the older study runtime (8001). |
 | App never becomes healthy | Read `docker compose logs init`, then `docker compose logs capper`. |
 | Replies fail | Check the app logs, your OpenAI key, and access to the configured models. |
 

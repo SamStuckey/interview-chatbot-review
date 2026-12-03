@@ -7,8 +7,8 @@ examples. Existing conversation history can affect the wording and tool choices.
 
 ## Before you start
 
-1. Open the [demo](http://localhost:8000/) and choose **Tracy Mendez**.
-2. Open the [Jaeger viewer](http://localhost:16686/) in another tab.
+1. Open the [demo](http://localhost:8002/) and choose **Tracy Mendez**.
+2. Open the [Jaeger viewer](http://localhost:16688/) in another tab.
 3. From the repository directory, open a database console:
 
    ```bash
